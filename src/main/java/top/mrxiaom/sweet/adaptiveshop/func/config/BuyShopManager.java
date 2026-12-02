@@ -1,6 +1,5 @@
 package top.mrxiaom.sweet.adaptiveshop.func.config;
 
-import dev.lone.itemsadder.api.ItemsAdder;
 import org.bukkit.configuration.MemoryConfiguration;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
@@ -11,7 +10,6 @@ import top.mrxiaom.sweet.adaptiveshop.SweetAdaptiveShop;
 import top.mrxiaom.sweet.adaptiveshop.database.BuyShopDatabase;
 import top.mrxiaom.sweet.adaptiveshop.database.entry.PlayerItem;
 import top.mrxiaom.sweet.adaptiveshop.func.AbstractModule;
-import top.mrxiaom.sweet.adaptiveshop.func.ItemsAdderManager;
 import top.mrxiaom.sweet.adaptiveshop.func.entry.Group;
 import top.mrxiaom.sweet.adaptiveshop.func.entry.shop.BuyShop;
 import top.mrxiaom.sweet.adaptiveshop.utils.Utils;
@@ -47,15 +45,8 @@ public class BuyShopManager extends AbstractModule {
             Util.mkdirs(folder);
             plugin.saveResource("buy/wheat.yml", new File(folder, "wheat.yml"));
         }
-        if (!plugin.isSupportItemsAdder()) {
+        if (!plugin.isItemConfigReloadPending()) {
             reloadBuyShops();
-        } else {
-            if (ItemsAdder.areItemsLoaded()) {
-                reloadBuyShops();
-            } else {
-                info("发现服务器已安装 ItemsAdder，但物品尚未加载。将计划在 ItemsAdder 加载物品后再加载商品与订单。");
-                ItemsAdderManager.inst().scheduleReload();
-            }
         }
     }
 
