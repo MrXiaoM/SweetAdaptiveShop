@@ -1,12 +1,14 @@
 package top.mrxiaom.sweet.adaptiveshop;
         
 import de.tr7zw.changeme.nbtapi.utils.MinecraftVersion;
+import dev.lone.itemsadder.api.ItemsAdder;
 import me.yic.mpoints.MPointsAPI;
 import net.milkbowl.vault.economy.Economy;
 import org.black_ixx.playerpoints.PlayerPoints;
 import org.black_ixx.playerpoints.PlayerPointsAPI;
 import org.bukkit.Bukkit;
 import org.bukkit.OfflinePlayer;
+import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.RegisteredServiceProvider;
@@ -32,7 +34,12 @@ import top.mrxiaom.sweet.adaptiveshop.database.BuyCountDatabase;
 import top.mrxiaom.sweet.adaptiveshop.database.BuyShopDatabase;
 import top.mrxiaom.sweet.adaptiveshop.database.OrderDatabase;
 import top.mrxiaom.sweet.adaptiveshop.database.SellShopDatabase;
+import top.mrxiaom.sweet.adaptiveshop.depend.CraftEngineAdapter;
+import top.mrxiaom.sweet.adaptiveshop.func.config.BuyShopManager;
+import top.mrxiaom.sweet.adaptiveshop.func.config.CustomGuiManager;
 import top.mrxiaom.sweet.adaptiveshop.func.config.DisplayNames;
+import top.mrxiaom.sweet.adaptiveshop.func.config.OrderManager;
+import top.mrxiaom.sweet.adaptiveshop.func.config.SellShopManager;
 import top.mrxiaom.sweet.adaptiveshop.mythic.IMythic;
 import top.mrxiaom.sweet.adaptiveshop.mythic.Mythic4;
 import top.mrxiaom.sweet.adaptiveshop.mythic.Mythic5;
@@ -110,6 +117,7 @@ public class SweetAdaptiveShop extends BukkitPlugin {
     private boolean supportTranslatable;
     private boolean supportOffHand;
     private boolean supportItemsAdder;
+    private boolean itemConfigReloadPending;
     private boolean uuidMode;
 
     public boolean isSupportTranslatable() {
@@ -227,8 +235,32 @@ public class SweetAdaptiveShop extends BukkitPlugin {
     }
 
     @Override
-    public void reloadConfig() {
-        super.reloadConfig();
+    protected void beforeReloadConfig(FileConfiguration config) {
+        itemConfigReloadPending = !areCustomItemsReady();
+        if (itemConfigReloadPending) {
+            info("等待自定义物品加载完毕后再加载商品、订单和自定义商店菜单");
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private boolean areCustomItemsReady() {
+        ItemAdapter adapter = getItemAdapter("CraftEngine");
+        return (!(adapter instanceof CraftEngineAdapter) || ((CraftEngineAdapter) adapter).isReady())
+                && (!isSupportItemsAdder() || ItemsAdder.areItemsLoaded());
+    }
+
+    public boolean isItemConfigReloadPending() {
+        return itemConfigReloadPending;
+    }
+
+    public void reloadPendingItemConfigs() {
+        if (!itemConfigReloadPending || !areCustomItemsReady()) return;
+        itemConfigReloadPending = false;
+        FileConfiguration config = getConfig();
+        BuyShopManager.inst().reloadBuyShops();
+        SellShopManager.inst().reloadSellShops();
+        OrderManager.inst().reloadOrders(config);
+        CustomGuiManager.inst().reloadConfig(config);
     }
 
     @Override

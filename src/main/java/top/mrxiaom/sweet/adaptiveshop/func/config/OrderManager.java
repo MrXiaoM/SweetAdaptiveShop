@@ -1,7 +1,6 @@
 package top.mrxiaom.sweet.adaptiveshop.func.config;
 
 import com.google.common.collect.Lists;
-import dev.lone.itemsadder.api.ItemsAdder;
 import org.bukkit.configuration.MemoryConfiguration;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
@@ -37,12 +36,8 @@ public class OrderManager extends AbstractModule {
     public void reloadConfig(MemoryConfiguration config) {
         ordersCount = config.getInt("orders-count");
 
-        if (!plugin.isSupportItemsAdder()) {
+        if (!plugin.isItemConfigReloadPending()) {
             reloadOrders(config);
-        } else {
-            if (ItemsAdder.areItemsLoaded()) {
-                reloadOrders(config);
-            }
         }
     }
 

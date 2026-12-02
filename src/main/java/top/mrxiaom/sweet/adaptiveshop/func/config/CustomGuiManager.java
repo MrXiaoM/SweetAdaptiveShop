@@ -30,6 +30,7 @@ public class CustomGuiManager extends AbstractGuisModule<CustomGui> {
 
     @Override
     public void reloadConfig(MemoryConfiguration cfg) {
+        if (plugin.isItemConfigReloadPending()) return;
         GuiManager manager = GuiManager.inst();
         for (Player player : Bukkit.getOnlinePlayers()) {
             if (manager.getOpeningGui(player) instanceof Impl) {

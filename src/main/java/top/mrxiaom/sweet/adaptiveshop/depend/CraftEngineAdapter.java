@@ -1,8 +1,12 @@
 package top.mrxiaom.sweet.adaptiveshop.depend;
 
 import net.momirealms.craftengine.bukkit.api.CraftEngineItems;
+import net.momirealms.craftengine.bukkit.api.event.CraftEngineReloadEvent;
 import net.momirealms.craftengine.bukkit.item.BukkitItemDefinition;
+import net.momirealms.craftengine.bukkit.plugin.BukkitCraftEngine;
 import net.momirealms.craftengine.core.util.Key;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -14,15 +18,43 @@ import top.mrxiaom.sweet.adaptiveshop.api.ItemAdapter;
 import top.mrxiaom.sweet.adaptiveshop.func.AbstractModule;
 
 @AutoRegister(requirePlugins = "CraftEngine")
-public class CraftEngineAdapter extends AbstractModule implements ItemAdapter {
+public class CraftEngineAdapter extends AbstractModule implements ItemAdapter, Listener {
+    private boolean ready;
+
     public CraftEngineAdapter(SweetAdaptiveShop plugin) {
         super(plugin);
         if (Util.isPresent("net.momirealms.craftengine.bukkit.item.BukkitItemDefinition")) {
+            ready = hasFinishedLoading();
             plugin.registerItemAdapter("CraftEngine", this);
+            registerEvents();
             info("已挂钩 CraftEngine");
         } else {
             warn("CraftEngine 版本过低，请升级到 26.5 或以上");
         }
+    }
+
+    private static boolean hasFinishedLoading() {
+        BukkitCraftEngine craftEngine = BukkitCraftEngine.instance();
+        try {
+            return craftEngine.isFullyLoaded();
+        } catch (NoSuchMethodError ignored) {
+            // Older supported CraftEngine versions expose isInitializing() instead.
+            try {
+                return !(boolean) craftEngine.getClass().getMethod("isInitializing").invoke(craftEngine);
+            } catch (ReflectiveOperationException ignoredLegacy) {
+                return false;
+            }
+        }
+    }
+
+    public boolean isReady() {
+        return ready;
+    }
+
+    @EventHandler
+    public void onCraftEngineReload(CraftEngineReloadEvent event) {
+        ready = true;
+        plugin.reloadPendingItemConfigs();
     }
 
     private static Key of(String id) {

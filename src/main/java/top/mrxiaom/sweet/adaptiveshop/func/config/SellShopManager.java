@@ -1,6 +1,5 @@
 package top.mrxiaom.sweet.adaptiveshop.func.config;
 
-import dev.lone.itemsadder.api.ItemsAdder;
 import org.bukkit.configuration.MemoryConfiguration;
 import org.bukkit.entity.Player;
 import org.jetbrains.annotations.Nullable;
@@ -40,12 +39,8 @@ public class SellShopManager extends AbstractModule {
             Util.mkdirs(folder);
             plugin.saveResource("sell/wheat.yml", new File(folder, "wheat.yml"));
         }
-        if (!plugin.isSupportItemsAdder()) {
+        if (!plugin.isItemConfigReloadPending()) {
             reloadSellShops();
-        } else {
-            if (ItemsAdder.areItemsLoaded()) {
-                reloadSellShops();
-            }
         }
     }
 
