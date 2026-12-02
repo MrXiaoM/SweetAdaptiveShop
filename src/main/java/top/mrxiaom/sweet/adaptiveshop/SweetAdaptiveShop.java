@@ -265,7 +265,8 @@ public class SweetAdaptiveShop extends BukkitPlugin {
 
     @Override
     protected void beforeEnable() {
-        supportItemsAdder = Util.isPresent("dev.lone.itemsadder.api.CustomStack");
+        supportItemsAdder = Bukkit.getPluginManager().isPluginEnabled("ItemsAdder")
+                && Util.isPresent("dev.lone.itemsadder.api.CustomStack");
         Plugin mythicPlugin = Bukkit.getPluginManager().getPlugin("MythicMobs");
         if (mythicPlugin != null) {
             String ver = mythicPlugin.getDescription().getVersion();
